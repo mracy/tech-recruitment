@@ -1,0 +1,303 @@
+// Tech Recruitment Styles
+// ========================
+
+// Variables
+$tech-primary: #2c3e50;
+$tech-secondary: #3498db;
+$tech-success: #27ae60;
+$tech-warning: #f39c12;
+$tech-danger: #e74c3c;
+$tech-info: #17a2b8;
+$tech-light: #f8f9fa;
+$tech-dark: #343a40;
+
+// Skill Badge Colors
+.skill-badge {
+    display: inline-block;
+    padding: 0.35em 0.65em;
+    font-size: 0.75em;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+    transition: all 0.2s ease-in-out;
+    
+    &:hover {
+        transform: scale(1.05);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+}
+
+// Kanban Card Enhancements
+.o_kanban_card {
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    
+    &:hover {
+        box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
+    }
+    
+    .oe_kanban_card_header {
+        border-radius: 8px 8px 0 0;
+        padding: 12px 16px;
+        background: linear-gradient(135deg, $tech-light 0%, #ffffff 100%);
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .oe_kanban_card_body {
+        padding: 16px;
+    }
+    
+    .oe_kanban_card_footer {
+        border-radius: 0 0 8px 8px;
+        padding: 12px 16px;
+        background-color: $tech-light;
+        border-top: 1px solid #e9ecef;
+    }
+}
+
+// Priority Indicators
+.kanban-priority-high {
+    border-left: 4px solid $tech-danger !important;
+}
+
+.kanban-priority-medium {
+    border-left: 4px solid $tech-warning !important;
+}
+
+.kanban-priority-low {
+    border-left: 4px solid $tech-info !important;
+}
+
+// Score Progress Bars
+.score-progress {
+    .progress {
+        height: 8px;
+        border-radius: 4px;
+        background-color: #e9ecef;
+        
+        .progress-bar {
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+    }
+}
+
+// Stage Color Coding
+.stage-color-red { border-left-color: $tech-danger !important; }
+.stage-color-orange { border-left-color: $tech-warning !important; }
+.stage-color-yellow { border-left-color: #ffc107 !important; }
+.stage-color-green { border-left-color: $tech-success !important; }
+.stage-color-blue { border-left-color: $tech-secondary !important; }
+.stage-color-purple { border-left-color: #6f42c1 !important; }
+.stage-color-gray { border-left-color: $tech-secondary !important; }
+
+// Interview Type Badges
+.interview-type-badge {
+    font-size: 0.7rem;
+    padding: 0.25em 0.5em;
+    
+    &.phone { background-color: #e3f2fd; color: #1565c0; }
+    &.video { background-color: #f3e5f5; color: #7b1fa2; }
+    &.onsite { background-color: #e8f5e9; color: #2e7d32; }
+    &.technical { background-color: #fff3e0; color: #ef6c00; }
+    &.system_design { background-color: #fce4ec; color: #c2185b; }
+    &.coding { background-color: #e0f2f1; color: #00695c; }
+    &.devops_practical { background-color: #f3e5f5; color: #6a1b9a; }
+    &.culture_fit { background-color: #fff8e1; color: #f57f17; }
+    &.final { background-color: #e8eaf6; color: #283593; }
+    &.offer { background-color: #e8f5e9; color: #1b5e20; }
+}
+
+// Applicant Card Enhancements
+.applicant-card {
+    .applicant-name {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: $tech-dark;
+    }
+    
+    .applicant-meta {
+        font-size: 0.8rem;
+        color: #6c757d;
+    }
+    
+    .skill-tags {
+        .badge {
+            margin-right: 4px;
+            margin-bottom: 4px;
+        }
+    }
+}
+
+// Dashboard Widgets
+.dashboard-widget {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    transition: all 0.3s ease;
+    
+    &:hover {
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .widget-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .widget-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: $tech-dark;
+    }
+    
+    .widget-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+}
+
+// Pipeline Visualization
+.pipeline-stage {
+    background: white;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    
+    .stage-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e9ecef;
+    }
+    
+    .stage-title {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    
+    .stage-count {
+        background: $tech-secondary;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+    
+    .stage-applicants {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .applicant-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+        background: $tech-light;
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        
+        &:hover {
+            background: #e9ecef;
+        }
+    }
+}
+
+// Form Enhancements
+.o_form_view {
+    .o_field_widget[name="tech_skill_ids"] {
+        .o_field_many2manytags {
+            .badge {
+                margin: 2px;
+                font-size: 0.8rem;
+            }
+        }
+    }
+}
+
+// Report Styles
+.report-container {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    
+    h1, h2, h3, h4, h5, h6 {
+        color: $tech-dark;
+        font-weight: 600;
+    }
+    
+    .badge {
+        font-weight: 500;
+        padding: 0.4em 0.7em;
+    }
+    
+    .table {
+        font-size: 0.9rem;
+        
+        th {
+            font-weight: 600;
+            color: $tech-dark;
+            border-bottom: 2px solid #dee2e6;
+        }
+    }
+    
+    .card {
+        border: none;
+        box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        border-radius: 8px;
+        
+        .card-header {
+            background: $tech-light;
+            border-bottom: 1px solid #e9ecef;
+            font-weight: 600;
+        }
+    }
+}
+
+// Print Styles
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    
+    .report-container {
+        .card {
+            box-shadow: none;
+            border: 1px solid #dee2e6;
+        }
+        
+        .badge {
+            border: 1px solid currentColor;
+        }
+    }
+}
+
+// Responsive
+@media (max-width: 768px) {
+    .dashboard-widget {
+        .widget-value {
+            font-size: 2rem;
+        }
+    }
+    
+    .o_kanban_card {
+        .oe_kanban_card_body {
+            padding: 12px;
+        }
+    }
+}

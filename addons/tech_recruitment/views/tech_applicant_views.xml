@@ -1,0 +1,412 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Tech Applicant List View -->
+        <record id="view_tech_applicant_tree" model="ir.ui.view">
+            <field name="name">tech.applicant.tree</field>
+            <field name="model">tech.applicant</field>
+            <field name="arch" type="xml">
+                <list string="Applicants" decoration-info="priority=='1'" decoration-success="priority=='2'" decoration-danger="priority=='3'" class="o_hr_recruitment_applicant">
+                    <field name="partner_name"/>
+                    <field name="email_from"/>
+                    <field name="partner_phone"/>
+                    <field name="job_id"/>
+                    <field name="department_id"/>
+                    <field name="stage_id"/>
+                    <field name="application_status" widget="badge" options="{'classes': {'ongoing': 'bg-primary', 'hired': 'bg-success', 'refused': 'bg-danger', 'archived': 'bg-secondary'}}"/>
+                    <field name="priority" widget="priority"/>
+                    <field name="overall_score" widget="progressbar" options="{'max_value': 100, 'current_value': overall_score, 'editable': False}"/>
+                    <field name="technical_score"/>
+                    <field name="source_id"/>
+                    <field name="referred_by_id"/>
+                    <field name="create_date"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Tech Applicant Kanban View -->
+        <record id="view_tech_applicant_kanban" model="ir.ui.view">
+            <field name="name">tech.applicant.kanban</field>
+            <field name="model">tech.applicant</field>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_card" group_by="stage_id" quick_create="False">
+                    <field name="id"/>
+                    <field name="partner_name"/>
+                    <field name="email_from"/>
+                    <field name="partner_phone"/>
+                    <field name="job_id"/>
+                    <field name="stage_id"/>
+                    <field name="application_status"/>
+                    <field name="priority"/>
+                    <field name="overall_score"/>
+                    <field name="technical_score"/>
+                    <field name="source_id"/>
+                    <field name="referred_by_id"/>
+                    <field name="date_last_stage_update"/>
+                    <field name="total_experience"/>
+                    <field name="years_devops"/>
+                    <field name="team_lead_experience"/>
+                    <field name="enterprise_experience"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_global_click o_kanban_card">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <field name="partner_name" class="fw-bold fs-5"/>
+                                        <field name="job_id" class="text-muted small"/>
+                                    </div>
+                                    <field name="priority" widget="priority"/>
+                                </div>
+                                <div class="mt-2">
+                                    <div class="row small text-muted mb-2">
+                                        <div class="col-6"><i class="fa fa-envelope"/> <field name="email_from"/></div>
+                                        <div class="col-6"><i class="fa fa-phone"/> <field name="partner_phone"/></div>
+                                    </div>
+                                    <div class="row small mb-2">
+                                        <div class="col-4">
+                                            <span class="text-muted d-block">Exp.</span>
+                                            <span class="fw-bold"><field name="total_experience"/> yrs</span>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="text-muted d-block">DevOps</span>
+                                            <span class="fw-bold"><field name="years_devops"/> yrs</span>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="text-muted d-block">Score</span>
+                                            <span class="fw-bold text-primary"><field name="overall_score"/>%</span>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex gap-2 flex-wrap">
+                                        <field name="application_status" widget="badge" options="{'classes': {'ongoing': 'bg-primary', 'hired': 'bg-success', 'refused': 'bg-danger', 'archived': 'bg-secondary'}}"/>
+                                        <span class="badge bg-info" t-if="record.team_lead_experience.raw_value">Team Lead</span>
+                                        <span class="badge bg-warning" t-if="record.enterprise_experience.raw_value">Enterprise</span>
+                                    </div>
+                                </div>
+                                <div class="oe_kanban_card_footer mt-2">
+                                    <div class="btn-group btn-group-sm w-100">
+                                        <button type="button" class="btn btn-outline-primary" name="action_schedule_interview">Schedule Interview</button>
+                                        <button type="button" class="btn btn-outline-success" name="action_send_offer" groups="hr_recruitment.group_hr_recruitment_user">Send Offer</button>
+                                        <button type="button" class="btn btn-outline-danger" name="action_reject">Reject</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Tech Applicant Form View -->
+        <record id="view_tech_applicant_form" model="ir.ui.view">
+            <field name="name">tech.applicant.form</field>
+            <field name="model">tech.applicant</field>
+            <field name="arch" type="xml">
+                <form string="Applicant" js_class="hr_recruitment_applicant_form">
+                    <header>
+                        <field name="application_status" widget="statusbar" statusbar_visible="ongoing,hired,refused,archived" statusbar_colors="{'ongoing': 'primary', 'hired': 'success', 'refused': 'danger', 'archived': 'secondary'}"/>
+                        <div class="float-end">
+                            <button name="action_schedule_interview" type="object" class="btn btn-primary" string="Schedule Interview"/>
+                            <button name="action_send_offer" type="object" class="btn btn-success" string="Send Offer" groups="hr_recruitment.group_hr_recruitment_user"/>
+                            <button name="action_reject" type="object" class="btn btn-danger" string="Reject"/>
+                            <button name="action_convert_to_employee" type="object" class="btn btn-primary" string="Convert to Employee" groups="hr.group_hr_user"/>
+                        </div>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_open_attachments" type="object" class="oe_stat_button" icon="fa-paperclip" string="Documents">
+                                <field name="attachment_number" widget="statinfo" string="Documents"/>
+                            </button>
+                            <button name="action_open_applications" type="object" class="oe_stat_button" icon="fa-users" string="Similar Applications">
+                                <field name="application_count" widget="statinfo" string="Similar"/>
+                            </button>
+                            <button name="action_talent_pool_stat_button" type="object" class="oe_stat_button" icon="fa-database" string="Talent Pool">
+                                <field name="talent_pool_count" widget="statinfo" string="Talent Pools"/>
+                            </button>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h1><field name="partner_name" class="oe_inline" placeholder="Applicant Name"/></h1>
+                                <div class="text-muted">
+                                    <field name="job_id" class="oe_inline" options="{'no_create': True, 'no_open': True}"/>
+                                    <span class="mx-2">|</span>
+                                    <field name="source_id" class="oe_inline" options="{'no_create': True, 'no_open': True}"/>
+                                    <span class="mx-2">|</span>
+                                    <field name="referred_by_id" class="oe_inline" options="{'no_create': True, 'no_open': True}"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <notebook>
+                            <!-- Profile Tab -->
+                            <page string="Profile" name="profile">
+                                <group name="personal_info" string="Personal Information">
+                                    <group>
+                                        <field name="email_from" widget="email"/>
+                                        <field name="partner_phone"/>
+                                        <field name="partner_mobile"/>
+                                        <field name="linkedin_url" widget="url"/>
+                                        <field name="portfolio_url" widget="url"/>
+                                        <field name="stackoverflow_url" widget="url"/>
+                                    </group>
+                                    <group>
+                                        <field name="date_of_birth"/>
+                                        <field name="gender"/>
+                                        <field name="nationality_id"/>
+                                        <field name="visa_status"/>
+                                        <field name="current_location"/>
+                                        <field name="willing_to_relocate"/>
+                                        <field name="notice_period"/>
+                                        <field name="availability_date"/>
+                                    </group>
+                                </group>
+
+                                <group name="experience_summary" string="Experience Summary">
+                                    <group>
+                                        <field name="total_experience" widget="float_time"/>
+                                        <field name="years_development"/>
+                                        <field name="years_devops"/>
+                                        <field name="current_employer"/>
+                                        <field name="current_designation"/>
+                                    </group>
+                                    <group>
+                                        <field name="current_salary" groups="hr_recruitment.group_hr_recruitment_user"/>
+                                        <field name="expected_salary" groups="hr_recruitment.group_hr_recruitment_user"/>
+                                        <field name="salary_currency"/>
+                                        <field name="team_lead_experience"/>
+                                        <field name="team_size_managed"/>
+                                    </group>
+                                </group>
+
+                                <group name="scores" string="Assessment Scores">
+                                    <group>
+                                        <field name="technical_score" widget="progressbar" options="{'max_value': 100, 'current_value': technical_score}"/>
+                                        <field name="soft_skill_score" widget="progressbar" options="{'max_value': 100, 'current_value': soft_skill_score}"/>
+                                        <field name="culture_fit_score" widget="progressbar" options="{'max_value': 100, 'current_value': culture_fit_score}"/>
+                                        <field name="overall_score" widget="progressbar" options="{'max_value': 100, 'current_value': overall_score}"/>
+                                    </group>
+                                    <group>
+                                        <field name="coding_test_score"/>
+                                        <field name="system_design_score"/>
+                                        <field name="devops_practical_score"/>
+                                    </group>
+                                </group>
+                            </page>
+
+                            <!-- Education &amp; Experience Tab -->
+                            <page string="Education &amp; Experience" name="education_experience">
+                                <group name="education" string="Education">
+                                    <field name="degree_ids">
+                                        <list editable="bottom">
+                                            <field name="institution"/>
+                                            <field name="degree"/>
+                                            <field name="field_of_study"/>
+                                            <field name="degree_level"/>
+                                            <field name="start_date"/>
+                                            <field name="end_date"/>
+                                            <field name="is_current"/>
+                                            <field name="grade"/>
+                                        </list>
+                                    </field>
+                                </group>
+
+                                <group name="experience" string="Work Experience">
+                                    <field name="experience_ids">
+                                        <list editable="bottom">
+                                            <field name="company"/>
+                                            <field name="position"/>
+                                            <field name="start_date"/>
+                                            <field name="end_date"/>
+                                            <field name="is_current"/>
+                                            <field name="duration_months"/>
+                                            <field name="technologies"/>
+                                            <field name="achievements"/>
+                                            <field name="team_size"/>
+                                            <field name="role_type"/>
+                                        </list>
+                                    </field>
+                                </group>
+                            </page>
+
+                            <!-- Technical Skills Tab -->
+                            <page string="Technical Skills" name="tech_skills">
+                                <group name="skills" string="Technical Skills">
+                                    <field name="tech_skill_ids" widget="many2many_tags" options="{'color_field': 'hex_color'}"/>
+                                    <field name="skill_assessment_ids">
+                                        <list editable="bottom">
+                                            <field name="skill_id"/>
+                                            <field name="assessed_by_id"/>
+                                            <field name="assessment_date"/>
+                                            <field name="assessment_method"/>
+                                            <field name="theoretical_score"/>
+                                            <field name="practical_score"/>
+                                            <field name="overall_score"/>
+                                            <field name="proficiency_level"/>
+                                            <field name="recommendation"/>
+                                        </list>
+                                    </field>
+                                    <field name="certification_ids" widget="many2many_tags"/>
+                                </group>
+
+                                <group name="devops_details" string="DevOps &amp; Infrastructure Experience">
+                                    <field name="devops_experience" widget="html"/>
+                                    <field name="cloud_certifications" widget="html"/>
+                                    <field name="infrastructure_tools" widget="html"/>
+                                    <field name="monitoring_tools" widget="html"/>
+                                </group>
+
+                                <group name="enterprise_details" string="Enterprise &amp; Automation Experience">
+                                    <field name="enterprise_experience"/>
+                                    <field name="erp_crm_experience" widget="html"/>
+                                    <field name="automation_experience" widget="html"/>
+                                    <field name="workflow_mgmt_experience" widget="html"/>
+                                </group>
+                            </page>
+
+                            <!-- Interviews Tab -->
+                            <page string="Interviews" name="interviews">
+                                <field name="interview_ids">
+                                    <list editable="bottom">
+                                        <field name="name"/>
+                                        <field name="interview_type"/>
+                                        <field name="scheduled_date"/>
+                                        <field name="duration"/>
+                                        <field name="interviewer_ids" widget="many2many_tags"/>
+                                        <field name="state" widget="badge" options="{'classes': {'draft': 'bg-secondary', 'scheduled': 'bg-primary', 'in_progress': 'bg-info', 'done': 'bg-success', 'cancelled': 'bg-danger', 'rescheduled': 'bg-warning', 'no_show': 'bg-dark'}}"/>
+                                        <field name="overall_recommendation"/>
+                                        <field name="overall_score"/>
+                                    </list>
+                                    <form>
+                                        <header>
+                                            <field name="state" widget="statusbar" statusbar_visible="draft,scheduled,in_progress,done,cancelled,rescheduled,no_show"/>
+                                        </header>
+                                        <sheet>
+                                            <group>
+                                                <field name="applicant_id" readonly="1"/>
+                                                <field name="job_id" readonly="1"/>
+                                                <field name="name"/>
+                                                <field name="interview_type"/>
+                                                <field name="scheduled_date"/>
+                                                <field name="duration"/>
+                                                <field name="timezone"/>
+                                                <field name="interviewer_ids" widget="many2many_tags"/>
+                                                <field name="primary_interviewer_id"/>
+                                                <field name="interviewer_role"/>
+                                                <field name="meeting_link" widget="url"/>
+                                                <field name="location"/>
+                                            </group>
+                                            <notebook>
+                                                <page string="Preparation">
+                                                    <field name="preparation_notes" widget="html"/>
+                                                </page>
+                                                <page string="Feedback">
+                                                    <field name="feedback_ids">
+                                                        <list editable="bottom">
+                                                            <field name="interviewer_id"/>
+                                                            <field name="technical_score"/>
+                                                            <field name="communication_score"/>
+                                                            <field name="problem_solving_score"/>
+                                                            <field name="culture_fit_score"/>
+                                                            <field name="overall_score"/>
+                                                            <field name="recommendation"/>
+                                                            <field name="strengths"/>
+                                                            <field name="weaknesses"/>
+                                                        </list>
+                                                    </field>
+                                                    <field name="consolidated_feedback" widget="html" readonly="1"/>
+                                                    <field name="overall_recommendation" readonly="1"/>
+                                                    <field name="overall_score" readonly="1" widget="progressbar" options="{'max_value': 100, 'current_value': overall_score}"/>
+                                                </page>
+                                                <page string="Notes">
+                                                    <field name="interview_notes" widget="html"/>
+                                                    <field name="follow_up_actions" widget="html"/>
+                                                </page>
+                                            </notebook>
+                                        </sheet>
+                                    </form>
+                                </field>
+                            </page>
+
+                            <!-- Documents Tab -->
+                            <page string="Documents" name="documents">
+                                <group name="documents_group" string="Documents">
+                                    <field name="cv_attachment_id" widget="attachment"/>
+                                    <field name="cover_letter_id" widget="attachment"/>
+                                    <field name="portfolio_attachment_ids" widget="many2many_binary"/>
+                                    <field name="other_document_ids" widget="many2many_binary"/>
+                                </group>
+                            </page>
+
+                            <!-- Referral &amp; Compliance Tab -->
+                            <page string="Referral &amp; Compliance" name="referral_compliance" groups="hr_recruitment.group_hr_recruitment_user">
+                                <group name="referral" string="Referral">
+                                    <field name="referred_by_id"/>
+                                    <field name="referral_code"/>
+                                    <field name="referral_bonus"/>
+                                </group>
+                                <group name="compliance" string="Compliance">
+                                    <field name="data_consent"/>
+                                    <field name="data_consent_date" readonly="1"/>
+                                    <field name="background_check_consent"/>
+                                    <field name="reference_check_consent"/>
+                                </group>
+                                <group name="source_tracking" string="Source Tracking">
+                                    <field name="source_id"/>
+                                    <field name="medium_id"/>
+                                    <field name="campaign_id"/>
+                                    <field name="source_description" widget="html"/>
+                                </group>
+                            </page>
+
+                            <!-- Chatter -->
+                            <page string="Discussion" name="discussion" autofocus="autofocus">
+                                <field name="message_ids" widget="mail_thread"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers"/>
+                        <field name="activity_ids" widget="mail_activity"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <!-- Tech Applicant Search View -->
+        <record id="view_tech_applicant_search" model="ir.ui.view">
+            <field name="name">tech.applicant.search</field>
+            <field name="model">tech.applicant</field>
+            <field name="arch" type="xml">
+                <search string="Search Applicants">
+                    <field name="partner_name" string="Name"/>
+                    <field name="email_from" string="Email"/>
+                    <field name="partner_phone" string="Phone"/>
+                    <field name="job_id"/>
+                    <filter name="ongoing" string="Ongoing" domain="[('application_status', '=', 'ongoing')]"/>
+                    <filter name="hired" string="Hired" domain="[('application_status', '=', 'hired')]"/>
+                    <filter name="refused" string="Rejected" domain="[('application_status', '=', 'refused')]"/>
+                    <filter name="high_priority" string="High Priority" domain="[('priority', 'in', ['2', '3'])]"/>
+                    <filter name="referred" string="Referred" domain="[('referred_by_id', '!=', False)]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="by_stage" string="Stage" domain="[]" context="{'group_by': 'stage_id'}"/>
+                        <filter name="by_job" string="Job" domain="[]" context="{'group_by': 'job_id'}"/>
+                        <filter name="by_status" string="Status" domain="[]" context="{'group_by': 'application_status'}"/>
+                        <filter name="by_source" string="Source" domain="[]" context="{'group_by': 'source_id'}"/>
+                        <filter name="by_department" string="Department" domain="[]" context="{'group_by': 'department_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <!-- Tech Applicant Action -->
+        <record id="action_tech_applicant" model="ir.actions.act_window">
+            <field name="name">Applicants</field>
+            <field name="res_model">tech.applicant</field>
+            \1\2list\3\4
+            <field name="context">{'search_default_ongoing': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No applications yet</p>
+            </field>
+        </record>
+
+        <menuitem id="menu_tech_applicants" name="Applicants" parent="menu_tech_recruitment_root" action="action_tech_applicant" sequence="20"/>
+</odoo>

@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Tech Job List View -->
+        <record id="view_tech_job_tree" model="ir.ui.view">
+            <field name="name">tech.job.tree</field>
+            <field name="model">tech.job</field>
+            <field name="arch" type="xml">
+                <list string="Tech Jobs" decoration-info="state=='draft'" decoration-success="state=='open'" decoration-warning="state=='paused'" decoration-danger="state in ('closed','cancelled')">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="department_id"/>
+                    <field name="workplace_type"/>
+                    <field name="city"/>
+                    <field name="experience_level"/>
+                    <field name="no_of_recruitment"/>
+                    <field name="no_of_hired"/>
+                    <field name="application_count" widget="badge"/>
+                    <field name="state" widget="badge"/>
+                    <field name="is_published"/>
+                    <field name="difficulty_level" widget="badge"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Tech Job Kanban View -->
+        <record id="view_tech_job_kanban" model="ir.ui.view">
+            <field name="name">tech.job.kanban</field>
+            <field name="model">tech.job</field>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_card">
+                    <field name="id"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="department_id"/>
+                    <field name="state"/>
+                    <field name="experience_level"/>
+                    <field name="no_of_recruitment"/>
+                    <field name="no_of_hired"/>
+                    <field name="application_count"/>
+                    <field name="is_published"/>
+                    <field name="salary_min"/>
+                    <field name="salary_max"/>
+                    <field name="workplace_type"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_global_click o_kanban_card">
+                                <div class="o_kanban_card_header">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <field name="code" class="text-muted small"/>
+                                            <field name="name" class="fw-bold"/>
+                                        </div>
+                                        <field name="state" widget="badge" options="{'classes': {'draft': 'bg-secondary', 'open': 'bg-success', 'paused': 'bg-warning', 'closed': 'bg-danger', 'cancelled': 'bg-dark'}}"/>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_card_body">
+                                    <div class="row text-center mb-2">
+                                        <div class="col-4">
+                                            <span class="text-muted d-block small">Positions</span>
+                                            <field name="no_of_recruitment" class="fw-bold"/>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="text-muted d-block small">Hired</span>
+                                            <field name="no_of_hired" class="fw-bold text-success"/>
+                                        </div>
+                                        <div class="col-4">
+                                            <span class="text-muted d-block small">Applications</span>
+                                            <field name="application_count" class="fw-bold text-primary" widget="badge"/>
+                                        </div>
+                                    </div>
+                                    <div class="row small text-muted">
+                                        <div class="col-6"><i class="fa fa-building"/> <field name="department_id"/></div>
+                                        <div class="col-6"><i class="fa fa-map-marker"/> <field name="city"/></div>
+                                        <div class="col-6"><i class="fa fa-briefcase"/> <field name="experience_level"/></div>
+                                        <div class="col-6"><i class="fa fa-home"/> <field name="workplace_type"/></div>
+                                        <div class="col-6"><i class="fa fa-money"/> <field name="salary_min"/> - <field name="salary_max"/></div>
+                                        <div class="col-6"><i class="fa fa-signal"/> <field name="difficulty_level"/></div>
+                                    </div>
+                                </div>
+                                <div class="o_kanban_card_footer d-flex justify-content-between">
+                                    <field name="is_published" widget="boolean_toggle" options="{'terminology': 'Published'}"/>
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-outline-primary" name="action_view_applications">View Applications</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <!-- Tech Job Form View -->
+        <record id="view_tech_job_form" model="ir.ui.view">
+            <field name="name">tech.job.form</field>
+            <field name="model">tech.job</field>
+            <field name="arch" type="xml">
+                <form string="Tech Job Position">
+                    <header>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,open,paused,closed,cancelled" statusbar_colors="{'draft': 'secondary', 'open': 'success', 'paused': 'warning', 'closed': 'danger', 'cancelled': 'dark'}"/>
+                        <div class="float-end">
+                            <button name="action_open" type="object" class="btn btn-primary" string="Open Position" groups="hr_recruitment.group_hr_recruitment_user"/>
+                            <button name="action_pause" type="object" class="btn btn-warning" string="Pause"/>
+                            <button name="action_close" type="object" class="btn btn-danger" string="Close"/>
+                            <button name="action_cancel" type="object" class="btn btn-secondary" string="Cancel"/>
+                            <button name="action_set_to_draft" type="object" class="btn btn-secondary" string="Reset to Draft"/>
+                        </div>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button name="action_view_applications" type="object" class="oe_stat_button" icon="fa-users" string="Applications">
+                                <field name="application_count" widget="statinfo" string="Applications"/>
+                            </button>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <field name="name" class="oe_inline" placeholder="Job Title (e.g., Senior Developer &amp; DevOps Engineer)"/>
+                                <field name="code" class="oe_inline" readonly="1"/>
+                            </div>
+                        </div>
+
+                        <notebook>
+                            <!-- Overview Tab -->
+                            <page string="Overview" name="overview">
+                                <group name="job_details" string="Job Details">
+                                    <group>
+                                        <field name="department_id" required="1"/>
+                                        <field name="manager_id"/>
+                                        <field name="workplace_type"/>
+                                        <field name="employment_type"/>
+                                        <field name="experience_level"/>
+                                        <field name="no_of_recruitment"/>
+                                    </group>
+                                    <group>
+                                        <field name="address_id"/>
+                                        <field name="country_id"/>
+                                        <field name="state_id"/>
+                                        <field name="city"/>
+                                        <field name="is_published"/>
+                                        <field name="publication_start"/>
+                                        <field name="publication_end"/>
+                                    </group>
+                                </group>
+
+                                <group name="salary_info" string="Salary Information" groups="hr_recruitment.group_hr_recruitment_user">
+                                    <group>
+                                        <field name="salary_min"/>
+                                        <field name="salary_max"/>
+                                        <field name="salary_currency"/>
+                                        <field name="salary_period"/>
+                                    </group>
+                                    <group>
+                                        <field name="salary_extra" widget="html"/>
+                                    </group>
+                                </group>
+
+                                <group name="description" string="Job Description">
+                                    <field name="description" widget="html" placeholder="Describe the role, company, team, and what makes this position exciting..."/>
+                                </group>
+                            </page>
+
+                            <!-- Requirements Tab -->
+                            <page string="Requirements" name="requirements">
+                                <group name="requirements_group" string="Requirements">
+                                    <field name="requirements" widget="html" placeholder="List required qualifications, experience, and skills..."/>
+                                </group>
+                                <group name="responsibilities_group" string="Key Responsibilities">
+                                    <field name="responsibilities" widget="html" placeholder="List key responsibilities..."/>
+                                </group>
+                                <group name="preferred_group" string="Preferred Qualifications">
+                                    <field name="preferred_qualifications" widget="html" placeholder="List preferred qualifications..."/>
+                                </group>
+                                <group name="benefits_group" string="Benefits &amp; Perks">
+                                    <field name="benefits" widget="html" placeholder="List benefits, perks, and company culture highlights..."/>
+                                </group>
+                            </page>
+
+                            <!-- Technical Skills Tab -->
+                            <page string="Technical Skills" name="tech_skills">
+                                <group>
+                                    <field name="tech_skill_ids" widget="many2many_tags" options="{'color_field': 'hex_color'}"/>
+                                    <field name="preferred_skill_ids" widget="many2many_tags" options="{'color_field': 'hex_color'}"/>
+                                    <field name="certification_ids" widget="many2many_tags"/>
+                                </group>
+                                <group name="devops_details" string="DevOps &amp; Infrastructure Details">
+                                    <field name="devops_tools" placeholder="Docker, Kubernetes, Jenkins, GitLab CI, Terraform, Ansible, etc."/>
+                                    <field name="cloud_platforms" placeholder="AWS, GCP, Azure, etc."/>
+                                    <field name="infrastructure_scale"/>
+                                </group>
+                            </page>
+
+                            <!-- Recruitment Process Tab -->
+                            <page string="Recruitment Process" name="process">
+                                <group name="stages_group" string="Recruitment Stages">
+                                    <field name="use_standard_stages"/>
+                                    <field name="stage_ids" widget="many2many_tags"/>
+                                    <field name="interview_plan_id"/>
+                                </group>
+                                <group name="application_settings" string="Application Settings">
+                                    <field name="application_form_id"/>
+                                    <field name="allow_unsolicited"/>
+                                    <field name="auto_reply"/>
+                                    <field name="email_template_id"/>
+                                    <field name="source_channel_ids" widget="many2many_tags"/>
+                                </group>
+                            </page>
+
+                            <!-- Analytics Tab -->
+                            <page string="Analytics" name="analytics" groups="hr_recruitment.group_hr_recruitment_user">
+                                <group>
+                                    <field name="application_count" readonly="1"/>
+                                    <field name="open_application_count" readonly="1"/>
+                                    <field name="hired_count" readonly="1"/>
+                                    <field name="avg_days_to_hire" readonly="1" widget="float_time"/>
+                                    <field name="difficulty_level" readonly="1"/>
+                                </group>
+                            </page>
+
+                            <!-- Chatter -->
+                            <page string="Discussion" name="discussion" autofocus="autofocus">
+                                <field name="message_ids" widget="mail_thread"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers"/>
+                        <field name="activity_ids" widget="mail_activity"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+
+        <!-- Tech Job Action -->
+        <record id="action_tech_job" model="ir.actions.act_window">
+            <field name="name">Tech Job Positions</field>
+            <field name="res_model">tech.job</field>
+            \1\2list\3\4
+            <field name="context">{'search_default_open': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">Create your first tech job position</p>
+            </field>
+        </record>
+
+        <!-- Pipeline Action -->
+        <record id="action_tech_job_pipeline" model="ir.actions.act_window">
+            <field name="name">Recruitment Pipeline</field>
+            <field name="res_model">hr.applicant</field>
+            <field name="view_mode">kanban,list,form,activity</field>
+            <field name="domain">[('job_id', '=', active_id)]</field>
+            <field name="context">{'default_job_id': active_id, 'search_default_stage': 1}</field>
+        </record>
+
+        <!-- Menu Items -->
+        <menuitem id="menu_tech_recruitment_root" name="Tech Recruitment" sequence="10" web_icon="tech_recruitment,static/description/icon.png"/>
+        <menuitem id="menu_tech_jobs" name="Job Positions" parent="menu_tech_recruitment_root" action="action_tech_job" sequence="10"/>
+</odoo>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Applicant Evaluation Wizard -->
+        <record id="view_tech_applicant_evaluation_wizard_form" model="ir.ui.view">
+            <field name="name">tech.applicant.evaluation.wizard.form</field>
+            <field name="model">tech.applicant.evaluation.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Evaluate Applicant">
+                    <group string="Applicant">
+                        <field name="applicant_id" readonly="1"/>
+                        <field name="job_id" readonly="1"/>
+                    </group>
+                    <group string="Evaluation Scores">
+                        <field name="technical_score" widget="progressbar" options="{'max_value': 100, 'current_value': technical_score}"/>
+                        <field name="communication_score" widget="progressbar" options="{'max_value': 100, 'current_value': communication_score}"/>
+                        <field name="problem_solving_score" widget="progressbar" options="{'max_value': 100, 'current_value': problem_solving_score}"/>
+                        <field name="culture_fit_score" widget="progressbar" options="{'max_value': 100, 'current_value': culture_fit_score}"/>
+                        <field name="overall_recommendation" required="1"/>
+                    </group>
+                    <group string="Detailed Feedback">
+                        <field name="strengths" required="1" widget="html"/>
+                        <field name="weaknesses" required="1" widget="html"/>
+                        <field name="concerns" widget="html"/>
+                        <field name="would_work_with" widget="boolean_toggle"/>
+                    </group>
+                    <group string="Specific Skills">
+                        <field name="coding_ability" widget="radio"/>
+                        <field name="system_design" widget="radio"/>
+                        <field name="devops_knowledge" widget="radio"/>
+                        <field name="debugging_skills" widget="radio"/>
+                        <field name="communication" widget="radio"/>
+                    </group>
+                    <footer>
+                        <button name="action_submit_evaluation" string="Submit Evaluation" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_tech_applicant_evaluation_wizard" model="ir.actions.act_window">
+            <field name="name">Evaluate Applicant</field>
+            <field name="res_model">tech.applicant.evaluation.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+</odoo>

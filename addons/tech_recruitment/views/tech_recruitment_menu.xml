@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Tech Recruitment Menu -->
+        <menuitem id="menu_tech_recruitment_root" name="Tech Recruitment" sequence="10" web_icon="tech_recruitment,static/description/icon.png"/>
+        
+        <menuitem id="menu_tech_recruitment_dashboard" name="Dashboard" parent="menu_tech_recruitment_root" action="action_tech_recruitment_dashboard" sequence="1" groups="hr_recruitment.group_hr_recruitment_user"/>
+        
+        <menuitem id="menu_tech_jobs" name="Job Positions" parent="menu_tech_recruitment_root" action="action_tech_job" sequence="10" groups="hr_recruitment.group_hr_recruitment_user"/>
+        
+        <menuitem id="menu_tech_applicants" name="Applicants" parent="menu_tech_recruitment_root" action="action_tech_applicant" sequence="20" groups="hr_recruitment.group_hr_recruitment_user"/>
+        
+        <menuitem id="menu_tech_interviews" name="Interviews" parent="menu_tech_recruitment_root" action="action_tech_interview" sequence="30" groups="hr_recruitment.group_hr_recruitment_user"/>
+        
+        <menuitem id="menu_tech_talent_pools" name="Talent Pools" parent="menu_tech_recruitment_root" action="action_tech_talent_pool" sequence="40" groups="hr_recruitment.group_hr_recruitment_user"/>
+        
+        <menuitem id="menu_tech_skills" name="Technical Skills" parent="menu_tech_recruitment_root" sequence="50" groups="hr_recruitment.group_hr_recruitment_user">
+            <menuitem id="menu_tech_skills_sub" name="Skills" action="action_tech_skill"/>
+            <menuitem id="menu_tech_skill_categories" name="Categories" action="action_tech_skill_category"/>
+        </menuitem>
+        
+        <menuitem id="menu_tech_stages" name="Recruitment Stages" parent="menu_tech_recruitment_root" action="action_tech_stage" sequence="60" groups="hr_recruitment.group_hr_recruitment_user"/>
+        
+        <menuitem id="menu_tech_assessments" name="Assessments" parent="menu_tech_recruitment_root" sequence="70" groups="hr_recruitment.group_hr_recruitment_user">
+            <menuitem id="menu_tech_assessment_templates" name="Assessment Templates" action="action_tech_assessment_template"/>
+            <menuitem id="menu_tech_interview_templates" name="Interview Templates" action="action_tech_interview_template"/>
+            <menuitem id="menu_tech_interview_questions" name="Interview Questions" action="action_tech_interview_question"/>
+        </menuitem>
+        
+        <menuitem id="menu_tech_reports" name="Reports" parent="menu_tech_recruitment_root" sequence="80" groups="hr_recruitment.group_hr_recruitment_user">
+            <menuitem id="menu_tech_pipeline_report" name="Recruitment Pipeline" action="action_tech_recruitment_pipeline_report"/>
+            <menuitem id="menu_tech_hiring_metrics_report" name="Hiring Metrics" action="action_tech_hiring_metrics_report"/>
+            <menuitem id="menu_tech_source_report" name="Source Effectiveness" action="action_tech_source_report"/>
+            <menuitem id="menu_tech_interview_report" name="Interview Analytics" action="action_tech_interview_report"/>
+        </menuitem>
+
+        <!-- Dashboard Action -->
+        <record id="action_tech_recruitment_dashboard" model="ir.actions.client">
+            <field name="name">Recruitment Dashboard</field>
+            <field name="tag">tech_recruitment_dashboard</field>
+            <field name="context">{}</field>
+        </record>
+
+        <!-- Interview Action -->
+        <record id="action_tech_interview" model="ir.actions.act_window">
+            <field name="name">Interviews</field>
+            <field name="res_model">tech.interview</field>
+            \1\2list\3\4
+            <field name="context">{'search_default_scheduled': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">No interviews scheduled</p>
+            </field>
+        </record>
+
+        <!-- Talent Pool Action -->
+        <record id="action_tech_talent_pool" model="ir.actions.act_window">
+            <field name="name">Talent Pools</field>
+            <field name="res_model">tech.talent.pool</field>
+            \1\2list\3\4
+            <field name="context">{'search_default_active': 1}</field>
+        </record>
+
+        <!-- Assessment Template Action -->
+        <record id="action_tech_assessment_template" model="ir.actions.act_window">
+            <field name="name">Assessment Templates</field>
+            <field name="res_model">tech.assessment.template</field>
+            \1\2list\3\4
+        </record>
+
+        <!-- Interview Template Action -->
+        <record id="action_tech_interview_template" model="ir.actions.act_window">
+            <field name="name">Interview Templates</field>
+            <field name="res_model">tech.interview.template</field>
+            \1\2list\3\4
+        </record>
+
+        <!-- Interview Question Action -->
+        <record id="action_tech_interview_question" model="ir.actions.act_window">
+            <field name="name">Interview Questions</field>
+            <field name="res_model">tech.interview.question</field>
+            \1\2list\3\4
+        </record>
+
+        <!-- Report Actions -->
+        <record id="action_tech_recruitment_pipeline_report" model="ir.actions.act_window">
+            <field name="name">Recruitment Pipeline</field>
+            <field name="res_model">tech.recruitment.pipeline.report</field>
+            <field name="view_mode">graph,pivot,list</field>
+        </record>
+
+        <record id="action_tech_hiring_metrics_report" model="ir.actions.act_window">
+            <field name="name">Hiring Metrics</field>
+            <field name="res_model">tech.hiring.metrics.report</field>
+            <field name="view_mode">graph,pivot,list</field>
+        </record>
+
+        <record id="action_tech_source_report" model="ir.actions.act_window">
+            <field name="name">Source Effectiveness</field>
+            <field name="res_model">tech.source.effectiveness.report</field>
+            <field name="view_mode">graph,pivot,list</field>
+        </record>
+
+        <record id="action_tech_interview_report" model="ir.actions.act_window">
+            <field name="name">Interview Analytics</field>
+            <field name="res_model">tech.interview.analytics.report</field>
+            <field name="view_mode">graph,pivot,list</field>
+        </record>
+</odoo>

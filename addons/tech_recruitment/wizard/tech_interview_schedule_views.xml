@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Interview Schedule Wizard Views -->
+        <record id="view_tech_interview_schedule_wizard_form" model="ir.ui.view">
+            <field name="name">tech.interview.schedule.wizard.form</field>
+            <field name="model">tech.interview.schedule.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Schedule Interview">
+                    <group string="Interview Details">
+                        <field name="applicant_id" readonly="1"/>
+                        <field name="job_id" readonly="1"/>
+                        <field name="stage_id" readonly="1"/>
+                        <field name="interview_type_selection" required="1"/>
+                        <field name="scheduled_date" required="1" widget="datetime"/>
+                        <field name="duration"/>
+                        <field name="timezone"/>
+                    </group>
+                    <group string="Interviewers">
+                        <field name="interviewer_ids" widget="many2many_tags" required="1"/>
+                        <field name="primary_interviewer_id"/>
+                    </group>
+                    <group string="Meeting Details">
+                        <field name="meeting_link" widget="url"/>
+                        <field name="meeting_id"/>
+                        <field name="meeting_password"/>
+                        <field name="location"/>
+                    </group>
+                    <group string="Preparation">
+                        <field name="preparation_notes" widget="html"/>
+                        <field name="send_calendar_invite"/>
+                    </group>
+                    <footer>
+                        <button name="action_schedule" string="Schedule" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_tech_interview_schedule_wizard" model="ir.actions.act_window">
+            <field name="name">Schedule Interview</field>
+            <field name="res_model">tech.interview.schedule.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <!-- Interview Cancel Wizard -->
+        <record id="view_tech_interview_cancel_wizard_form" model="ir.ui.view">
+            <field name="name">tech.interview.cancel.wizard.form</field>
+            <field name="model">tech.interview.cancel.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Cancel Interview">
+                    <group>
+                        <field name="interview_id" readonly="1"/>
+                        <field name="reason" required="1" widget="html" placeholder="Reason for cancellation..."/>
+                        <field name="notify_applicant" default="True"/>
+                        <field name="notify_interviewers" default="True"/>
+                    </group>
+                    <footer>
+                        <button name="action_cancel" string="Cancel Interview" type="object" class="btn-danger"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Interview Reschedule Wizard -->
+        <record id="view_tech_interview_reschedule_wizard_form" model="ir.ui.view">
+            <field name="name">tech.interview.reschedule.wizard.form</field>
+            <field name="model">tech.interview.reschedule.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Reschedule Interview">
+                    <group>
+                        <field name="interview_id" readonly="1"/>
+                        <field name="new_scheduled_date" required="1" widget="datetime"/>
+                        <field name="reason" required="1" widget="html" placeholder="Reason for rescheduling..."/>
+                        <field name="notify_applicant" default="True"/>
+                        <field name="notify_interviewers" default="True"/>
+                    </group>
+                    <footer>
+                        <button name="action_reschedule" string="Reschedule" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Offer Wizard -->
+        <record id="view_tech_offer_wizard_form" model="ir.ui.view">
+            <field name="name">tech.offer.wizard.form</field>
+            <field name="model">tech.offer.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Send Job Offer">
+                    <group string="Offer Details">
+                        <field name="applicant_id" readonly="1"/>
+                        <field name="job_id" readonly="1"/>
+                        <field name="salary_offered" required="1" groups="hr_recruitment.group_hr_recruitment_user"/>
+                        <field name="salary_currency" required="1"/>
+                        <field name="salary_period"/>
+                        <field name="start_date" required="1"/>
+                        <field name="offer_valid_until" required="1"/>
+                        <field name="benefits_included" widget="html" placeholder="List included benefits..."/>
+                    </group>
+                    <group string="Communication">
+                        <field name="email_template_id"/>
+                        <field name="send_email" default="True"/>
+                        <field name="additional_message" widget="html" placeholder="Additional message to candidate..."/>
+                    </group>
+                    <footer>
+                        <button name="action_send_offer" string="Send Offer" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <!-- Talent Pool Add Applicants Wizard -->
+        <record id="view_tech_talent_pool_add_applicants_form" model="ir.ui.view">
+            <field name="name">tech.talent.pool.add.applicants.form</field>
+            <field name="model">tech.talent.pool.add.applicants</field>
+            <field name="arch" type="xml">
+                <form string="Add Applicants to Talent Pool">
+                    <group>
+                        <field name="talent_pool_ids" widget="many2many_tags" required="1"/>
+                        <field name="applicant_ids" widget="many2many_tags" required="1"/>
+                        <field name="add_reason" widget="html" placeholder="Reason for adding to talent pool..."/>
+                        <field name="notify_recruiters" default="True"/>
+                    </group>
+                    <footer>
+                        <button name="action_add" string="Add to Pool" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+</odoo>

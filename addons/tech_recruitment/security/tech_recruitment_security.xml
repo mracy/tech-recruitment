@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+        <!-- Record Rules for Tech Job -->
+        <record id="tech_job_rule_user" model="ir.rule">
+            <field name="name">Tech Job: User Own Company</field>
+            <field name="model_id" ref="model_tech_job"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+        </record>
+
+        <record id="tech_job_rule_interviewer" model="ir.rule">
+            <field name="name">Tech Job: Interviewer Read Only</field>
+            <field name="model_id" ref="model_tech_job"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Record Rules for Tech Applicant -->
+        <record id="tech_applicant_rule_user" model="ir.rule">
+            <field name="name">Tech Applicant: User Access</field>
+            <field name="model_id" ref="model_tech_applicant"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+        </record>
+
+        <record id="tech_applicant_rule_interviewer" model="ir.rule">
+            <field name="name">Tech Applicant: Interviewer Access</field>
+            <field name="model_id" ref="model_tech_applicant"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('job_id.interviewer_ids.user_id', '=', user.id), ('job_id.manager_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- Record Rules for Tech Interview -->
+        <record id="tech_interview_rule_user" model="ir.rule">
+            <field name="name">Tech Interview: User Access</field>
+            <field name="model_id" ref="model_tech_interview"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('applicant_id.company_id', '=', False), ('applicant_id.company_id', 'in', company_ids)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+        </record>
+
+        <record id="tech_interview_rule_interviewer" model="ir.rule">
+            <field name="name">Tech Interview: Interviewer Access</field>
+            <field name="model_id" ref="model_tech_interview"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('interviewer_ids.user_id', '=', user.id), ('applicant_id.job_id.manager_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+        </record>
+
+        <!-- Record Rules for Talent Pool -->
+        <record id="tech_talent_pool_rule_user" model="ir.rule">
+            <field name="name">Talent Pool: Owner/Recruiter Access</field>
+            <field name="model_id" ref="model_tech_talent_pool"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">['|', ('owner_id.user_id', '=', user.id), ('recruiter_ids.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_user'))]"/>
+        </record>
+
+        <record id="tech_talent_pool_rule_interviewer" model="ir.rule">
+            <field name="name">Talent Pool: Interviewer Read</field>
+            <field name="model_id" ref="model_tech_talent_pool"/>
+            <field name="global" eval="True"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('hr_recruitment.group_hr_recruitment_interviewer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+</odoo>

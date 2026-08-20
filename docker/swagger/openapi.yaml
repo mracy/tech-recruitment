@@ -1,0 +1,1156 @@
+openapi: 3.0.3
+info:
+  title: Tech Recruitment Portal API
+  description: |
+    REST-like API documentation for the Tech Recruitment Portal built on Odoo 19.
+
+    The Tech Recruitment Portal manages the full hiring lifecycle for a
+    Senior Developer & DevOps Engineer position, including:
+
+    * Job position management
+    * Applicant tracking system (ATS)
+    * Interview scheduling and feedback
+    * Technical skill assessments
+    * Talent pool management
+    * Reporting and analytics
+
+    ## Authentication
+
+    All API calls require an API key. Pass the key in the `Authorization`
+    header as `Bearer <api_key>`. API keys are generated from the Odoo user
+    preferences or via the `res.users.apikeys` model.
+
+    ## JSON-RPC
+
+    Odoo's native API is JSON-RPC 2.0. The endpoint is `/jsonrpc`.
+    Each request body follows this structure:
+
+    ```json
+    {
+      "jsonrpc": "2.0",
+      "method": "call",
+      "params": {
+        "service": "object",
+        "method": "execute_kw",
+        "args": [
+          "odoo",          // database name
+          <uid>,           // user id (from /xmlrpc/2/common authenticate)
+          "<api_key>",     // password or api key
+          "model_name",    // e.g. "tech.job"
+          "method_name",   // e.g. "search_read"
+          [                // positional args
+            [["state", "=", "open"]],
+            ["name", "code", "state"]
+          ]
+        ]
+      },
+      "id": 1
+    }
+    ```
+
+  version: 19.0.1.0.0
+  contact:
+    name: Tech Solutions Nepal Pvt. Ltd.
+    email: hr@techsolutionsnepal.com
+    url: https://techsolutionsnepal.com
+  license:
+    name: LGPL-3
+    url: https://www.gnu.org/licenses/lgpl-3.0.html
+
+servers:
+  - url: http://localhost
+    description: Nginx reverse proxy (production)
+  - url: http://localhost:8069
+    description: Direct Odoo access (development)
+
+tags:
+  - name: Authentication
+    description: Login and session management
+  - name: Job Positions
+    description: Manage tech job positions (tech.job)
+  - name: Applicants
+    description: Manage applicants (tech.applicant)
+  - name: Interviews
+    description: Interview scheduling and feedback (tech.interview)
+  - name: Skills
+    description: Technical skills management (tech.skill)
+  - name: Stages
+    description: Recruitment pipeline stages (tech.stage)
+  - name: Talent Pools
+    description: Talent pool management (tech.talent.pool)
+  - name: Reports
+    description: Analytics and reporting
+
+paths:
+  /jsonrpc:
+    post:
+      tags: [Authentication]
+      summary: JSON-RPC endpoint (all operations)
+      description: |
+        Single JSON-RPC 2.0 endpoint used for all Odoo operations.
+        The `service`, `method`, and `args` in the params determine the action.
+
+        ### Services available:
+        - `common` - version, authenticate
+        - `object` - execute_kw (search, read, create, write, unlink, etc.)
+        - `db` - database management
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JsonRpcRequest'
+            examples:
+              authenticate:
+                summary: Authenticate user
+                value:
+                  jsonrpc: "2.0"
+                  method: call
+                  params:
+                    service: common
+                    method: authenticate
+                    args:
+                      - odoo
+                      - admin
+                      - admin123
+                      - {}
+                  id: 1
+              search_jobs:
+                summary: Search open job positions
+                value:
+                  jsonrpc: "2.0"
+                  method: call
+                  params:
+                    service: object
+                    method: execute_kw
+                    args:
+                      - odoo
+                      - 2
+                      - admin123
+                      - tech.job
+                      - search_read
+                      - - - - state
+                            - =
+                            - open
+                        - - name
+                          - code
+                          - state
+                          - department_id
+                          - employment_type
+                          - salary_min
+                          - salary_max
+                  id: 2
+              create_applicant:
+                summary: Create a new applicant
+                value:
+                  jsonrpc: "2.0"
+                  method: call
+                  params:
+                    service: object
+                    method: execute_kw
+                    args:
+                      - odoo
+                      - 2
+                      - admin123
+                      - tech.applicant
+                      - create
+                      - - partner_name: John Doe
+                          email_from: john.doe@example.com
+                          partner_phone: "+9779800000000"
+                          job_id: 1
+                          total_experience: 6.0
+                          years_devops: 4
+                          years_development: 6
+                  id: 3
+      responses:
+        '200':
+          description: JSON-RPC response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JsonRpcResponse'
+              examples:
+                success:
+                  summary: Successful response
+                  value:
+                    jsonrpc: "2.0"
+                    result:
+                      - id: 1
+                        name: Senior Developer & DevOps Engineer
+                        code: TJ00001
+                        state: open
+                    id: 2
+                error:
+                  summary: Error response
+                  value:
+                    jsonrpc: "2.0"
+                    error:
+                      code: 200
+                      message: Odoo Server Error
+                      data:
+                        message: Access Denied
+                    id: 2
+
+  /xmlrpc/2/common:
+    post:
+      tags: [Authentication]
+      summary: XML-RPC common service
+      description: |
+        Used for `version` and `authenticate` calls via XML-RPC.
+        Most clients should use `/jsonrpc` instead.
+      requestBody:
+        required: true
+        content:
+          text/xml:
+            schema:
+              type: string
+            example: |
+              <?xml version="1.0"?>
+              <methodCall>
+                <methodName>authenticate</methodName>
+                <params>
+                  <param><value><string>odoo</string></value></param>
+                  <param><value><string>admin</string></value></param>
+                  <param><value><string>admin123</string></value></param>
+                  <param><value><struct></struct></value></param>
+                </params>
+              </methodCall>
+      responses:
+        '200':
+          description: XML-RPC response
+
+  /xmlrpc/2/object:
+    post:
+      tags: [Authentication]
+      summary: XML-RPC object service
+      description: |
+        Used for `execute_kw` calls (search, read, create, write, unlink).
+        Most clients should use `/jsonrpc` instead.
+      requestBody:
+        required: true
+        content:
+          text/xml:
+            schema:
+              type: string
+      responses:
+        '200':
+          description: XML-RPC response
+
+  /web/session/authenticate:
+    post:
+      tags: [Authentication]
+      summary: Web session authentication
+      description: Authenticate via the web session endpoint and receive a session cookie.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                jsonrpc:
+                  type: string
+                  example: "2.0"
+                method:
+                  type: string
+                  example: call
+                params:
+                  type: object
+                  properties:
+                    db:
+                      type: string
+                      example: odoo
+                    login:
+                      type: string
+                      example: admin
+                    password:
+                      type: string
+                      example: admin123
+      responses:
+        '200':
+          description: Session authenticated
+
+components:
+  securitySchemes:
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "Bearer <api_key>"
+
+  schemas:
+    JsonRpcRequest:
+      type: object
+      required: [jsonrpc, method, params]
+      properties:
+        jsonrpc:
+          type: string
+          example: "2.0"
+        method:
+          type: string
+          example: call
+        params:
+          type: object
+          properties:
+            service:
+              type: string
+              enum: [common, object, db]
+              example: object
+            method:
+              type: string
+              description: "common: authenticate, version | object: execute_kw, execute"
+              example: execute_kw
+            args:
+              type: array
+              description: Positional arguments for the service method
+              items: {}
+        id:
+          type: integer
+          example: 1
+
+    JsonRpcResponse:
+      type: object
+      properties:
+        jsonrpc:
+          type: string
+          example: "2.0"
+        result:
+          description: The result data (type varies by operation)
+        error:
+          $ref: '#/components/schemas/JsonRpcError'
+        id:
+          type: integer
+
+    JsonRpcError:
+      type: object
+      properties:
+        code:
+          type: integer
+        message:
+          type: string
+        data:
+          type: object
+          properties:
+            message:
+              type: string
+            name:
+              type: string
+            debug:
+              type: string
+
+    TechJob:
+      type: object
+      description: Job Position model (tech.job)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          description: Job title
+          example: Senior Developer & DevOps Engineer
+        code:
+          type: string
+          readOnly: true
+          description: Auto-generated job code
+          example: TJ00001
+        state:
+          type: string
+          enum: [draft, open, paused, closed, cancelled]
+          default: draft
+        department_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        manager_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        workplace_type:
+          type: string
+          enum: [onsite, hybrid, remote]
+          default: hybrid
+        employment_type:
+          type: string
+          enum: [fulltime, parttime, contract, internship]
+          default: fulltime
+        experience_level:
+          type: string
+          enum: [entry, mid, senior, lead]
+          default: senior
+        no_of_recruitment:
+          type: integer
+          description: Number of positions to fill
+          default: 1
+        salary_min:
+          type: number
+          description: Minimum annual salary
+        salary_max:
+          type: number
+          description: Maximum annual salary
+        salary_period:
+          type: string
+          enum: [monthly, annual, hourly]
+          default: annual
+        description:
+          type: string
+          description: HTML job description
+        requirements:
+          type: string
+          description: HTML requirements section
+        responsibilities:
+          type: string
+          description: HTML key responsibilities
+        preferred_qualifications:
+          type: string
+          description: HTML preferred qualifications
+        benefits:
+          type: string
+          description: HTML benefits and perks
+        devops_tools:
+          type: string
+          description: Required DevOps tools (Docker, Kubernetes, Jenkins, etc.)
+        cloud_platforms:
+          type: string
+          description: Cloud platforms (AWS, GCP, Azure, etc.)
+        infrastructure_scale:
+          type: string
+          enum: [small, medium, large, enterprise]
+        is_published:
+          type: boolean
+          default: false
+        application_count:
+          type: integer
+          readOnly: true
+        hired_count:
+          type: integer
+          readOnly: true
+        avg_days_to_hire:
+          type: number
+          readOnly: true
+        difficulty_level:
+          type: string
+          enum: [easy, medium, hard, very_hard]
+          readOnly: true
+
+    TechApplicant:
+      type: object
+      description: Applicant model (tech.applicant)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        partner_name:
+          type: string
+          description: Applicant full name
+          example: John Doe
+        email_from:
+          type: string
+          format: email
+          description: Email address
+        partner_phone:
+          type: string
+          description: Phone number
+        partner_mobile:
+          type: string
+          description: Mobile number
+        job_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        stage_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        application_status:
+          type: string
+          enum: [ongoing, hired, refused]
+          readOnly: true
+        priority:
+          type: string
+          enum: ["0", "1", "2", "3"]
+          description: "0=Normal, 1=Low, 2=High, 3=Very High"
+        gender:
+          type: string
+          enum: [male, female, other, prefer_not]
+        date_of_birth:
+          type: string
+          format: date
+        nationality_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        visa_status:
+          type: string
+          enum: [citizen, permanent, work_permit, needs_sponsorship, student, dependent]
+          default: citizen
+        current_location:
+          type: string
+        willing_to_relocate:
+          type: boolean
+          default: true
+        notice_period:
+          type: integer
+          description: Notice period in days
+          default: 30
+        availability_date:
+          type: string
+          format: date
+        highest_degree:
+          type: string
+          enum: [high_school, diploma, bachelor, master, phd, other]
+          readOnly: true
+        total_experience:
+          type: number
+          description: Total experience in years
+          readOnly: true
+        current_employer:
+          type: string
+        current_designation:
+          type: string
+        current_salary:
+          type: number
+        expected_salary:
+          type: number
+        portfolio_url:
+          type: string
+          format: uri
+        linkedin_url:
+          type: string
+          format: uri
+        stackoverflow_url:
+          type: string
+          format: uri
+        devops_experience:
+          type: string
+        cloud_certifications:
+          type: string
+        infrastructure_tools:
+          type: string
+        monitoring_tools:
+          type: string
+        technical_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        soft_skill_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        culture_fit_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        overall_score:
+          type: number
+          minimum: 0
+          maximum: 100
+          readOnly: true
+        years_devops:
+          type: integer
+        years_development:
+          type: integer
+        team_lead_experience:
+          type: boolean
+        team_size_managed:
+          type: integer
+        enterprise_experience:
+          type: boolean
+        erp_crm_experience:
+          type: string
+        automation_experience:
+          type: string
+        coding_test_score:
+          type: number
+        system_design_score:
+          type: number
+        devops_practical_score:
+          type: number
+        referred_by_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        source_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        data_consent:
+          type: boolean
+          default: false
+        background_check_consent:
+          type: boolean
+          default: false
+
+    TechInterview:
+      type: object
+      description: Interview model (tech.interview)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        applicant_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        job_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        name:
+          type: string
+          description: Interview title
+        interview_type:
+          type: string
+          enum: [phone, video, onsite, technical, system_design, coding, devops_practical, culture_fit, final, offer]
+          default: technical
+        scheduled_date:
+          type: string
+          format: date-time
+        duration:
+          type: integer
+          description: Duration in minutes
+          default: 60
+        timezone:
+          type: string
+          default: Asia/Kathmandu
+        meeting_link:
+          type: string
+        location:
+          type: string
+        interviewer_ids:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+        primary_interviewer_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        interviewer_role:
+          type: string
+          enum: [hr, hiring_manager, tech_lead, senior_dev, devops_engineer, architect, peer]
+        state:
+          type: string
+          enum: [draft, scheduled, in_progress, done, cancelled, rescheduled, no_show]
+          default: draft
+        technical_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        communication_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        problem_solving_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        culture_fit_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        overall_score:
+          type: number
+          readOnly: true
+        overall_recommendation:
+          type: string
+          enum: [strong_hire, hire, lean_hire, neutral, lean_no, no_hire, strong_no]
+          readOnly: true
+        preparation_notes:
+          type: string
+        interview_notes:
+          type: string
+        follow_up_actions:
+          type: string
+        recording_url:
+          type: string
+        recording_consent:
+          type: boolean
+
+    TechInterviewFeedback:
+      type: object
+      description: Interview feedback model (tech.interview.feedback)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        interview_id:
+          type: integer
+        interviewer_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        technical_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        communication_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        problem_solving_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        culture_fit_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        overall_score:
+          type: number
+          readOnly: true
+        recommendation:
+          type: string
+          enum: [strong_hire, hire, lean_hire, neutral, lean_no, no_hire, strong_no]
+        strengths:
+          type: string
+        weaknesses:
+          type: string
+        detailed_feedback:
+          type: string
+        coding_ability:
+          type: string
+          enum: [excellent, good, average, below_average, poor]
+        system_design:
+          type: string
+          enum: [excellent, good, average, below_average, poor]
+        devops_knowledge:
+          type: string
+          enum: [excellent, good, average, below_average, poor]
+        debugging_skills:
+          type: string
+          enum: [excellent, good, average, below_average, poor]
+        communication:
+          type: string
+          enum: [excellent, good, average, below_average, poor]
+        would_work_with:
+          type: boolean
+        concerns:
+          type: string
+        hiring_manager_notes:
+          type: string
+
+    TechSkill:
+      type: object
+      description: Technical skill model (tech.skill)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          example: Python
+        code:
+          type: string
+          example: PY
+        description:
+          type: string
+        category_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        proficiency_levels:
+          type: string
+          enum: [beginner, intermediate, advanced, expert]
+          default: intermediate
+        skill_type:
+          type: string
+          enum: [programming, framework, database, cloud, devops, tool, methodology, soft, other]
+          default: programming
+        demand_level:
+          type: string
+          enum: [low, medium, high, critical]
+          default: medium
+        version:
+          type: string
+        is_current:
+          type: boolean
+          default: true
+        has_certification:
+          type: boolean
+        certification_names:
+          type: string
+        job_count:
+          type: integer
+          readOnly: true
+        applicant_count:
+          type: integer
+          readOnly: true
+
+    TechSkillCategory:
+      type: object
+      description: Skill category model (tech.skill.category)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          example: Programming Languages
+        code:
+          type: string
+          example: PROG
+        description:
+          type: string
+        category_type:
+          type: string
+          enum: [core, frontend, backend, devops, data, cloud, mobile, testing, security, soft, management, other]
+          default: core
+        skill_count:
+          type: integer
+          readOnly: true
+
+    TechStage:
+      type: object
+      description: Recruitment stage model (tech.stage)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          example: Technical Interview
+        sequence:
+          type: integer
+          default: 10
+        stage_type:
+          type: string
+          enum: [screening, assessment, interview, evaluation, offer, hired, rejected]
+          default: screening
+        expected_duration_days:
+          type: integer
+          default: 3
+        sla_days:
+          type: integer
+          default: 5
+        min_score_required:
+          type: number
+          default: 0
+        auto_advance_score:
+          type: number
+          default: 0
+        interviewer_role:
+          type: string
+          enum: [hr, hiring_manager, tech_lead, senior_dev, devops_engineer, architect, peer]
+        require_feedback:
+          type: boolean
+          default: true
+        min_interviewers:
+          type: integer
+          default: 1
+        consensus_required:
+          type: boolean
+          default: false
+        action_on_enter:
+          type: string
+          enum: [none, send_assessment, schedule_interview, request_documents, send_email]
+          default: none
+        kanban_color:
+          type: string
+          enum: [red, orange, yellow, green, blue, purple, gray]
+          default: blue
+        is_folded:
+          type: boolean
+          description: Whether stage is folded in Kanban view
+
+    TechTalentPool:
+      type: object
+      description: Talent pool model (tech.talent.pool)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          example: Senior DevOps Candidates
+        code:
+          type: string
+          readOnly: true
+        description:
+          type: string
+        pool_type:
+          type: string
+          enum: [general, role_specific, skill_specific, alumni, referral, university, diversity, senior]
+          default: general
+        target_job_ids:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+        target_skill_ids:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+        target_experience_level:
+          type: string
+          enum: [entry, mid, senior, lead, all]
+          default: all
+        member_ids:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+        member_count:
+          type: integer
+          readOnly: true
+        active_member_count:
+          type: integer
+          readOnly: true
+        state:
+          type: string
+          enum: [draft, active, archived]
+          default: draft
+        owner_id:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+        recruiter_ids:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: integer
+              name:
+                type: string
+        last_engagement_date:
+          type: string
+          format: date
+        engagement_frequency:
+          type: string
+          enum: [weekly, biweekly, monthly, quarterly]
+          default: monthly
+        hire_count:
+          type: integer
+          readOnly: true
+        conversion_rate:
+          type: number
+          readOnly: true
+
+    TechApplicantEducation:
+      type: object
+      description: Applicant education (tech.applicant.education)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        applicant_id:
+          type: integer
+        institution:
+          type: string
+        degree:
+          type: string
+        field_of_study:
+          type: string
+        degree_level:
+          type: string
+          enum: [high_school, diploma, bachelor, master, phd, other]
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        is_current:
+          type: boolean
+          default: false
+        grade:
+          type: string
+        description:
+          type: string
+
+    TechApplicantExperience:
+      type: object
+      description: Applicant work experience (tech.applicant.experience)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        applicant_id:
+          type: integer
+        company:
+          type: string
+        position:
+          type: string
+        location:
+          type: string
+        start_date:
+          type: string
+          format: date
+        end_date:
+          type: string
+          format: date
+        is_current:
+          type: boolean
+          default: false
+        duration_months:
+          type: integer
+          readOnly: true
+        description:
+          type: string
+        technologies:
+          type: string
+        achievements:
+          type: string
+        team_size:
+          type: integer
+        role_type:
+          type: string
+          enum: [individual, lead, manager, architect, consultant]
+          default: individual
+
+    TechSkillAssessment:
+      type: object
+      description: Skill assessment (tech.skill.assessment)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        applicant_id:
+          type: integer
+        skill_id:
+          type: integer
+        assessed_by_id:
+          type: integer
+        assessment_date:
+          type: string
+          format: date
+        theoretical_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        practical_score:
+          type: number
+          minimum: 0
+          maximum: 100
+        overall_score:
+          type: number
+          readOnly: true
+        proficiency_level:
+          type: string
+          enum: [none, beginner, intermediate, advanced, expert]
+          readOnly: true
+        assessment_method:
+          type: string
+          enum: [self, interview, test, code_review, project, certification]
+          default: interview
+        notes:
+          type: string
+        strengths:
+          type: string
+        weaknesses:
+          type: string
+        recommendation:
+          type: string
+          enum: [hire, lean_hire, neutral, lean_no, no_hire]
+
+    TechTalentPoolEngagement:
+      type: object
+      description: Talent pool engagement (tech.talent.pool.engagement)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        talent_pool_id:
+          type: integer
+        applicant_id:
+          type: integer
+        engagement_type:
+          type: string
+          enum: [email, call, meeting, event, newsletter, job_alert, linkedin, other]
+        date:
+          type: string
+          format: date
+        subject:
+          type: string
+        description:
+          type: string
+        outcome:
+          type: string
+          enum: [positive, neutral, negative, no_response]
+        next_action:
+          type: string
+        next_action_date:
+          type: string
+          format: date
+        initiated_by_id:
+          type: integer
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: integer
+            message:
+              type: string
+            data:
+              type: object
+              properties:
+                message:
+                  type: string
+                name:
+                  type: string
+                debug:
+                  type: string
+
+security:
+  - apiKeyAuth: []

@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates id="template" xml:space="preserve">
+
+    <!-- Dashboard Main Template -->
+    <t t-name="TechRecruitmentDashboard">
+        <div class="o_tech_recruitment_dashboard">
+            <!-- Header -->
+            <div class="dashboard-header d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                <div>
+                    <h1 class="h3 mb-1"><i class="fa fa-chart-line text-primary me-2"></i>Recruitment Dashboard</h1>
+                    <p class="text-muted mb-0">Real-time hiring analytics and pipeline overview</p>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check js_date_range" name="dateRange" id="rangeWeek" value="week" autocomplete="off" t-att-checked="widget.dateRange === 'week'"/>
+                        <label class="btn btn-outline-primary" for="rangeWeek">Week</label>
+                        
+                        <input type="radio" class="btn-check js_date_range" name="dateRange" id="rangeMonth" value="month" autocomplete="off" t-att-checked="widget.dateRange === 'month'"/>
+                        <label class="btn btn-outline-primary" for="rangeMonth">Month</label>
+                        
+                        <input type="radio" class="btn-check js_date_range" name="dateRange" id="rangeQuarter" value="quarter" autocomplete="off" t-att-checked="widget.dateRange === 'quarter'"/>
+                        <label class="btn btn-outline-primary" for="rangeQuarter">Quarter</label>
+                        
+                        <input type="radio" class="btn-check js_date_range" name="dateRange" id="rangeYear" value="year" autocomplete="off" t-att-checked="widget.dateRange === 'year'"/>
+                        <label class="btn btn-outline-primary" for="rangeYear">Year</label>
+                    </div>
+                    <select class="form-select js_job_filter" style="width: auto; min-width: 200px;">
+                        <option value="">All Positions</option>
+                        <t t-foreach="widget.dashboardData.jobs || []" t-as="job">
+                            <option t-att-value="job.id" t-att-selected="job.id == widget.jobId"><t t-out="job.name"/></option>
+                        </t>
+                    </select>
+                    <button class="btn btn-secondary js_refresh_dashboard" title="Refresh Dashboard">
+                        <i class="fa fa-sync-alt"></i>
+                    </button>
+                    <div class="btn-group">
+                        <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                            <i class="fa fa-download me-1"></i>Export
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item js_export_report" data-report="pipeline" href="#"><i class="fa fa-sitemap me-2"></i>Pipeline Report</a></li>
+                            <li><a class="dropdown-item js_export_report" data-report="hiring" href="#"><i class="fa fa-chart-line me-2"></i>Hiring Metrics</a></li>
+                            <li><a class="dropdown-item js_export_report" data-report="source" href="#"><i class="fa fa-search me-2"></i>Source Report</a></li>
+                            <li><a class="dropdown-item js_export_report" data-report="interviews" href="#"><i class="fa fa-comments me-2"></i>Interview Analytics</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4 js_kpi_container">
+                <!-- KPI cards rendered dynamically -->
+            </div>
+
+            <!-- Main Content -->
+            <div class="row g-4">
+                <!-- Pipeline View -->
+                <div class="col-xl-8 col-lg-7">
+                    <div class="card h-100">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fa fa-sitemap me-2"></i>Recruitment Pipeline</h5>
+                            <span class="badge bg-primary">Live</span>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="js_pipeline_container" style="min-height: 400px;">
+                                <!-- Pipeline rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Sidebar -->
+                <div class="col-xl-4 col-lg-5">
+                    <div class="row g-3">
+                        <!-- Applications Trend -->
+                        <div class="col-12">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="fa fa-chart-line me-2 text-primary"></i>Applications Trend</h6>
+                                </div>
+                                <div class="card-body" style="height: 250px;">
+                                    <canvas id="applications_trend"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Source Effectiveness -->
+                        <div class="col-12">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="fa fa-search me-2 text-success"></i>Top Sources</h6>
+                                </div>
+                                <div class="card-body" style="height: 250px;">
+                                    <canvas id="source_effectiveness"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Interview Outcomes -->
+                        <div class="col-12">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h6 class="mb-0"><i class="fa fa-pie-chart me-2 text-warning"></i>Interview Outcomes</h6>
+                                </div>
+                                <div class="card-body" style="height: 250px;">
+                                    <canvas id="interview_outcomes"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="row g-4 mt-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><i class="fa fa-clock me-2"></i>Recent Activity</h5>
+                            <a href="#" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="list-group list-group-flush js_recent_activity">
+                                <!-- Activities rendered dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- KPI Card Template -->
+    <t t-name="TechRecruitmentDashboard.KPICard">
+        <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6">
+            <div class="card dashboard-widget h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <p class="widget-label mb-1"><t t-out="kpi.label"/></p>
+                            <h2 class="widget-value mb-0"><t t-out="widget.format_value(value)"/><t t-if="kpi.suffix"><small class="text-muted fw-normal"><t t-out="kpi.suffix"/></small></t></h2>
+                        </div>
+                        <div class="widget-icon text-white" t-att-style="'background-color: ' + kpi.color + ';'">
+                            <i class="fa" t-att-class="kpi.icon"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Pipeline Stage Template -->
+    <t t-name="TechRecruitmentDashboard.PipelineStage">
+        <div class="pipeline-stage p-3" t-att-data-stage-id="stage.id">
+            <div class="stage-header">
+                <h6 class="stage-title mb-0">
+                    <span class="badge me-2" t-att-class="{'bg-secondary': 'screening', 'bg-warning': 'assessment', 'bg-info': 'interview', 'bg-primary': 'evaluation', 'bg-success': 'offer', 'bg-success': 'hired', 'bg-danger': 'rejected'}.get(stage.stage_type, 'bg-secondary')">
+                        <t t-out="stage.stage_type"/>
+                    </span>
+                    <t t-out="stage.name"/>
+                </h6>
+                <span class="stage-count"><t t-out="stage.count"/></span>
+            </div>
+            <div class="stage-applicants">
+                <t t-foreach="stage.applicants.slice(0, 5)" t-as="app">
+                    <div class="applicant-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-medium small"><t t-out="app.name"/></div>
+                            <div class="text-muted small"><t t-out="app.email"/></div>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge" t-att-class="{'bg-primary': 'ongoing', 'bg-success': 'hired', 'bg-danger': 'refused', 'bg-secondary': 'archived'}.get(app.application_status, 'bg-secondary')">
+                                <t t-out="app.application_status"/>
+                            </span>
+                            <br/>
+                            <small class="text-muted"><t t-out="app.days_in_stage"/> days</small>
+                        </div>
+                    </div>
+                </t>
+                <t t-if="stage.applicants.length > 5">
+                    <div class="text-center mt-2">
+                        <a href="#" class="btn btn-sm btn-link p-0 text-primary">+ <t t-out="stage.applicants.length - 5"/> more</a>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <!-- Activity Item Template -->
+    <t t-name="TechRecruitmentDashboard.ActivityItem">
+        <div class="list-group-item px-3 py-2 border-0 border-bottom">
+            <div class="d-flex align-items-start">
+                <div class="activity-icon me-3" t-att-class="activity.icon_class">
+                    <i class="fa" t-att-class="activity.icon"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="mb-1"><t t-out="activity.title"/></h6>
+                        <small class="text-muted"><t t-out="activity.time"/></small>
+                    </div>
+                    <p class="mb-1 small text-muted"><t t-out="activity.description"/></p>
+                    <div class="d-flex gap-2">
+                        <t t-if="activity.related_record">
+                            <span class="badge bg-light text-dark small"><t t-out="activity.related_record"/></span>
+                        </t>
+                        <span class="badge" t-att-class="activity.badge_class"><t t-out="activity.badge_label"/></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- Kanban Quick Actions Dropdown -->
+    <t t-name="TechRecruitmentDashboard.QuickActionsDropdown">
+        <div class="dropdown-menu dropdown-menu-end shadow" style="min-width: 200px;">
+            <h6 class="dropdown-header">Quick Actions</h6>
+            <a class="dropdown-item js_schedule_interview" href="#"><i class="fa fa-calendar-plus me-2"></i>Schedule Interview</a>
+            <a class="dropdown-item js_send_offer" href="#"><i class="fa fa-handshake me-2"></i>Send Offer</a>
+            <a class="dropdown-item js_reject_applicant" href="#"><i class="fa fa-times-circle me-2 text-danger"></i>Reject</a>
+            <div class="dropdown-divider"></a>
+            <a class="dropdown-item js_view_applicant" href="#"><i class="fa fa-eye me-2"></i>View Details</a>
+            <a class="dropdown-item js_add_to_pool" href="#"><i class="fa fa-database me-2"></i>Add to Talent Pool</a>
+        </div>
+    </t>
+
+    <!-- Skill Match Indicator -->
+    <t t-name="TechRecruitmentDashboard.SkillMatch">
+        <div class="skill-match-indicator">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-medium small">Skill Match</span>
+                <span class="fw-bold" t-att-class="match_class"><t t-out="match_percentage"/>%</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+                <div class="progress-bar" t-att-class="progress_class" t-att-style="'width: ' + match_percentage + '%'" role="progressbar" t-att-aria-valuenow="match_percentage" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <t t-if="missing_skills.length > 0">
+                <small class="text-muted mt-1 d-block">Missing: <t t-out="missing_skills.join(', ')"/></small>
+            </t>
+        </div>
+    </t>
+
+    <!-- Applicant Summary Card (for kanban) -->
+    <t t-name="TechRecruitmentDashboard.ApplicantSummaryCard">
+        <div class="applicant-summary-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="applicant-name mb-0"><t t-out="applicant.partner_name"/></h6>
+                <span class="badge" t-att-class="priority_class"><t t-out="priority_label"/></span>
+            </div>
+            <div class="applicant-meta mb-2">
+                <span class="me-3"><i class="fa fa-briefcase me-1"></i><t t-out="applicant.job_id[1]"/></span>
+                <span class="me-3"><i class="fa fa-clock me-1"></i><t t-out="applicant.total_experience"/> yrs exp</span>
+            </div>
+            <div class="d-flex gap-1 mb-2 skill-tags">
+                <t t-foreach="applicant.tech_skill_ids.slice(0, 4)" t-as="skill">
+                    <span class="skill-badge" t-att-style="'background-color: ' + (skill.hex_color || '#3498db') + '; color: white;'"><t t-out="skill.name"/></span>
+                </t>
+                <t t-if="applicant.tech_skill_ids.length > 4">
+                    <span class="skill-badge bg-secondary">+<t t-out="applicant.tech_skill_ids.length - 4"/></span>
+                </t>
+            </div>
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="score-progress flex-grow-1 me-2">
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-primary" t-att-style="'width: ' + applicant.overall_score + '%'" role="progressbar" t-att-aria-valuenow="applicant.overall_score" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    <small class="text-muted">Overall: <t t-out="applicant.overall_score"/>%</small>
+                </div>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary js_schedule_interview" title="Schedule Interview"><i class="fa fa-calendar"></i></button>
+                    <button class="btn btn-outline-success js_send_offer" title="Send Offer"><i class="fa fa-handshake"></i></button>
+                    <button class="btn btn-outline-danger js_reject_applicant" title="Reject"><i class="fa fa-times"></i></button>
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

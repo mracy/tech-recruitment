@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Recruitment Pipeline Report -->
+        <record id="view_tech_recruitment_pipeline_report_graph" model="ir.ui.view">
+            <field name="name">tech.recruitment.pipeline.report.graph</field>
+            <field name="model">tech.recruitment.pipeline.report</field>
+            <field name="arch" type="xml">
+                <graph string="Recruitment Pipeline" type="bar" stacked="True">
+                    <field name="stage_id"/>
+                    <field name="count" type="measure"/>
+                </graph>
+            </field>
+        </record>
+
+        <record id="view_tech_recruitment_pipeline_report_pivot" model="ir.ui.view">
+            <field name="name">tech.recruitment.pipeline.report.pivot</field>
+            <field name="model">tech.recruitment.pipeline.report</field>
+            <field name="arch" type="xml">
+                <pivot string="Recruitment Pipeline">
+                    <field name="job_id" type="row"/>
+                    <field name="stage_id" type="col"/>
+                    <field name="count" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="view_tech_recruitment_pipeline_report_tree" model="ir.ui.view">
+            <field name="name">tech.recruitment.pipeline.report.tree</field>
+            <field name="model">tech.recruitment.pipeline.report</field>
+            <field name="arch" type="xml">
+                <list string="Recruitment Pipeline">
+                    <field name="job_id"/>
+                    <field name="stage_id"/>
+                    <field name="stage_type"/>
+                    <field name="count"/>
+                    <field name="avg_days_in_stage"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Hiring Metrics Report -->
+        <record id="view_tech_hiring_metrics_report_graph" model="ir.ui.view">
+            <field name="name">tech.hiring.metrics.report.graph</field>
+            <field name="model">tech.hiring.metrics.report</field>
+            <field name="arch" type="xml">
+                <graph string="Hiring Metrics" type="line">
+                    <field name="month"/>
+                    <field name="applications" type="measure"/>
+                    <field name="hired" type="measure"/>
+                    <field name="rejected" type="measure"/>
+                    <field name="avg_time_to_hire" type="measure"/>
+                </graph>
+            </field>
+        </record>
+
+        <record id="view_tech_hiring_metrics_report_pivot" model="ir.ui.view">
+            <field name="name">tech.hiring.metrics.report.pivot</field>
+            <field name="model">tech.hiring.metrics.report</field>
+            <field name="arch" type="xml">
+                <pivot string="Hiring Metrics">
+                    <field name="job_id" type="row"/>
+                    <field name="month" type="col"/>
+                    <field name="applications" type="measure"/>
+                    <field name="hired" type="measure"/>
+                    <field name="conversion_rate" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="view_tech_hiring_metrics_report_tree" model="ir.ui.view">
+            <field name="name">tech.hiring.metrics.report.tree</field>
+            <field name="model">tech.hiring.metrics.report</field>
+            <field name="arch" type="xml">
+                <list string="Hiring Metrics">
+                    <field name="job_id"/>
+                    <field name="month"/>
+                    <field name="applications"/>
+                    <field name="hired"/>
+                    <field name="rejected"/>
+                    <field name="conversion_rate" widget="progressbar" options="{'max_value': 100}"/>
+                    <field name="avg_time_to_hire"/>
+                    <field name="avg_interviews_per_hire"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Source Effectiveness Report -->
+        <record id="view_tech_source_report_graph" model="ir.ui.view">
+            <field name="name">tech.source.report.graph</field>
+            <field name="model">tech.source.effectiveness.report</field>
+            <field name="arch" type="xml">
+                <graph string="Source Effectiveness" type="bar">
+                    <field name="source_id"/>
+                    <field name="applications" type="measure"/>
+                    <field name="hired" type="measure"/>
+                    <field name="conversion_rate" type="measure"/>
+                </graph>
+            </field>
+        </record>
+
+        <record id="view_tech_source_report_pivot" model="ir.ui.view">
+            <field name="name">tech.source.report.pivot</field>
+            <field name="model">tech.source.effectiveness.report</field>
+            <field name="arch" type="xml">
+                <pivot string="Source Effectiveness">
+                    <field name="source_id" type="row"/>
+                    <field name="medium_id" type="col"/>
+                    <field name="applications" type="measure"/>
+                    <field name="hired" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="view_tech_source_report_tree" model="ir.ui.view">
+            <field name="name">tech.source.report.tree</field>
+            <field name="model">tech.source.effectiveness.report</field>
+            <field name="arch" type="xml">
+                <list string="Source Effectiveness">
+                    <field name="source_id"/>
+                    <field name="medium_id"/>
+                    <field name="campaign_id"/>
+                    <field name="applications"/>
+                    <field name="screened"/>
+                    <field name="interviewed"/>
+                    <field name="hired"/>
+                    <field name="conversion_rate" widget="progressbar" options="{'max_value': 100}"/>
+                    <field name="cost_per_hire"/>
+                </list>
+            </field>
+        </record>
+
+        <!-- Interview Analytics Report -->
+        <record id="view_tech_interview_report_graph" model="ir.ui.view">
+            <field name="name">tech.interview.report.graph</field>
+            <field name="model">tech.interview.analytics.report</field>
+            <field name="arch" type="xml">
+                <graph string="Interview Analytics" type="bar" stacked="True">
+                    <field name="interview_type"/>
+                    <field name="count" type="measure"/>
+                </graph>
+            </field>
+        </record>
+
+        <record id="view_tech_interview_report_pivot" model="ir.ui.view">
+            <field name="name">tech.interview.report.pivot</field>
+            <field name="model">tech.interview.analytics.report</field>
+            <field name="arch" type="xml">
+                <pivot string="Interview Analytics">
+                    <field name="interviewer_id" type="row"/>
+                    <field name="interview_type" type="col"/>
+                    <field name="count" type="measure"/>
+                    <field name="avg_score" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="view_tech_interview_report_tree" model="ir.ui.view">
+            <field name="name">tech.interview.report.tree</field>
+            <field name="model">tech.interview.analytics.report</field>
+            <field name="arch" type="xml">
+                <list string="Interview Analytics">
+                    <field name="interviewer_id"/>
+                    <field name="interview_type"/>
+                    <field name="stage_id"/>
+                    <field name="count"/>
+                    <field name="completed"/>
+                    <field name="avg_technical_score"/>
+                    <field name="avg_communication_score"/>
+                    <field name="avg_overall_score"/>
+                    <field name="hire_recommendation_rate" widget="progressbar" options="{'max_value': 100}"/>
+                </list>
+            </field>
+        </record>
+    </data>
+</odoo>

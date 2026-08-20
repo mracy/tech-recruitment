@@ -1,0 +1,52 @@
+[options]
+; Database configuration
+db_host = ${POSTGRES_HOST}
+db_port = ${POSTGRES_PORT}
+db_user = ${POSTGRES_USER}
+db_password = ${POSTGRES_PASSWORD}
+db_name = ${POSTGRES_DB}
+
+; Server configuration
+http_port = ${ODOO_HTTP_PORT}
+longpolling_port = ${ODOO_LONGPOLLING_PORT}
+workers = ${ODOO_WORKERS}
+max_cron_threads = ${ODOO_MAX_CRON_THREADS}
+limit_memory_hard = ${ODOO_LIMIT_MEMORY_HARD}
+limit_memory_soft = ${ODOO_LIMIT_MEMORY_SOFT}
+limit_request = ${ODOO_LIMIT_REQUEST}
+limit_time_cpu = ${ODOO_LIMIT_TIME_CPU}
+limit_time_real = ${ODOO_LIMIT_TIME_REAL}
+limit_time_real_cron = ${ODOO_LIMIT_TIME_REAL_CRON}
+
+; Addons path
+addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+
+; Data directory
+data_dir = /var/lib/odoo
+
+; Logging
+log_level = ${LOG_LEVEL}
+log_handler = :INFO
+logfile = /var/lib/odoo/odoo.log
+
+; Security
+admin_passwd = ${ODOO_ADMIN_PASSWORD}
+proxy_mode = True
+
+; Performance
+disable_database_list = True
+list_db = False
+
+; Email
+email_from = ${EMAIL_FROM}
+smtp_server = ${SMTP_SERVER}
+smtp_port = ${SMTP_PORT}
+smtp_user = ${SMTP_USER}
+smtp_password = ${SMTP_PASSWORD}
+
+; Session
+session_max_age = ${SESSION_TIMEOUT}
+session_timeout = ${SESSION_TIMEOUT}
+
+; Developer mode
+dev_mode = ${DEV_MODE}

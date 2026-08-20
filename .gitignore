@@ -1,0 +1,157 @@
+# Tech Recruitment Portal - Git Ignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-wheel-metadata/
+pip-delete-this-directory.txt
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Odoo
+*.log
+*.pid
+*.pot
+*.po
+*.mo
+data/
+filestore/
+sessions/
+addons/*/__pycache__/
+addons/*/static/lib/
+
+# Database
+*.sql
+*.sql.gz
+*.dump
+backups/
+*.sqlite3
+*.db
+
+# Docker
+.docker/
+docker-compose.override.yml
+.env
+.env.local
+.env.*.local
+
+# SSL Certificates
+docker/ssl/*.pem
+docker/ssl/*.key
+docker/ssl/*.crt
+docker/ssl/*.csr
+
+# Test coverage
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.pytest_cache/
+.tox/
+
+# Build artifacts
+*.egg
+*.egg-info/
+dist/
+build/
+wheelhouse/
+
+# OS
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Node modules (if any frontend)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDE/Editor specific
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# Local configuration
+config/local.py
+config/production.py
+config/odoo.conf
+local_settings.py
+settings_local.py
+
+# Secrets
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+secrets.yml
+secrets.yaml
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+
+# OSX
+.AppleDouble
+.LSOverride
+Icon
+._*
+.Spotlight-V100
+.Trashes
+.symav

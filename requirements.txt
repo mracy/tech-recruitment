@@ -1,0 +1,35 @@
+# Odoo 19.0 Python Dependencies
+# Note: Odoo itself is NOT installed via pip - it's installed from source
+# Core dependencies
+psycopg2-binary==2.9.9
+
+# Python stdlib extensions
+Pillow==10.1.0
+lxml==4.9.3
+libsass==0.23.0
+num2words==0.5.13
+phonenumbers==8.13.27
+pyjwt==2.8.0
+pytz==2024.1
+qrcode==7.4.2
+reportlab==4.0.8
+requests==2.31.0
+vobject==0.9.6.1
+werkzeug==2.3.7
+xlwt==1.3.0
+openpyxl==3.1.2
+pypdf==3.17.0
+
+# LDAP
+python-ldap==3.4.5
+
+# Redis
+redis==5.0.1
+
+# Monitoring
+prometheus-client==0.19.0
+
+# Development/Testing
+pytest==7.4.3
+pytest-cov==4.1.0
+freezegun==1.2.2

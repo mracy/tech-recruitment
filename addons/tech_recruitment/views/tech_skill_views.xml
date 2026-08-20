@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+        <!-- Tech Skill Category Views -->
+        <record id="view_tech_skill_category_tree" model="ir.ui.view">
+            <field name="name">tech.skill.category.tree</field>
+            <field name="model">tech.skill.category</field>
+            <field name="arch" type="xml">
+                <list string="Skill Categories">
+                    <field name="sequence"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="category_type"/>
+                    <field name="skill_count"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_tech_skill_category_form" model="ir.ui.view">
+            <field name="name">tech.skill.category.form</field>
+            <field name="model">tech.skill.category</field>
+            <field name="arch" type="xml">
+                <form string="Skill Category">
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="category_type"/>
+                            <field name="sequence"/>
+                            <field name="icon"/>
+                            <field name="color"/>
+                            <field name="hex_color" widget="color_picker"/>
+                        </group>
+                        <notebook>
+                            <page string="Skills">
+                                <field name="skill_ids">
+                                    <list editable="bottom">
+                                        <field name="sequence"/>
+                                        <field name="name"/>
+                                        <field name="code"/>
+                                        <field name="skill_type"/>
+                                        <field name="demand_level" widget="badge"/>
+                                        <field name="has_certification"/>
+                                    </list>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Tech Skill Views -->
+        <record id="view_tech_skill_tree" model="ir.ui.view">
+            <field name="name">tech.skill.tree</field>
+            <field name="model">tech.skill</field>
+            <field name="arch" type="xml">
+                <list string="Technical Skills" decoration-info="demand_level=='high'" decoration-danger="demand_level=='critical'" class="o_tech_skill">
+                    <field name="sequence"/>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="category_id"/>
+                    <field name="skill_type"/>
+                    <field name="demand_level" widget="badge" options="{'classes': {'low': 'bg-secondary', 'medium': 'bg-info', 'high': 'bg-warning', 'critical': 'bg-danger'}}"/>
+                    <field name="job_count"/>
+                    <field name="applicant_count"/>
+                    <field name="has_certification"/>
+                    <field name="assessment_available"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_tech_skill_form" model="ir.ui.view">
+            <field name="name">tech.skill.form</field>
+            <field name="model">tech.skill</field>
+            <field name="arch" type="xml">
+                <form string="Technical Skill">
+                    <sheet>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h1><field name="name" class="oe_inline"/></h1>
+                            <field name="demand_level" widget="badge" options="{'classes': {'low': 'bg-secondary', 'medium': 'bg-info', 'high': 'bg-warning', 'critical': 'bg-danger'}}"/>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="category_id"/>
+                                <field name="skill_type"/>
+                                <field name="proficiency_levels"/>
+                                <field name="sequence"/>
+                            </group>
+                            <group>
+                                <field name="demand_level"/>
+                                <field name="has_certification"/>
+                                <field name="certification_names"/>
+                                <field name="assessment_available"/>
+                                <field name="assessment_template_id"/>
+                            </group>
+                        </group>
+                        <group name="description_group" string="Description">
+                            <field name="description"/>
+                        </group>
+                        <group name="related" string="Related Skills">
+                            <field name="related_skill_ids" widget="many2many_tags"/>
+                            <field name="prerequisite_skill_ids" widget="many2many_tags"/>
+                        </group>
+                        <group name="visual" string="Visual">
+                            <field name="icon"/>
+                            <field name="color"/>
+                            <field name="hex_color" widget="color_picker"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_tech_skill_kanban" model="ir.ui.view">
+            <field name="name">tech.skill.kanban</field>
+            <field name="model">tech.skill</field>
+            <field name="arch" type="xml">
+                <kanban class="o_kanban_card" group_by="category_id">
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="skill_type"/>
+                    <field name="demand_level"/>
+                    <field name="hex_color"/>
+                    <field name="icon"/>
+                    <templates>
+                        <t t-name="kanban-box">
+                            <div class="oe_kanban_global_click o_kanban_card" style="border-left: 4px solid #{{record.hex_color.raw_value or '3498db'}};">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span t-if="record.icon.raw_value" class="fa fa-2x me-2" t-att-class="record.icon.raw_value" style="color: #{{record.hex_color.raw_value or '3498db'}};"/>
+                                        <field name="name" class="fw-bold"/>
+                                        <field name="code" class="badge bg-secondary ms-2"/>
+                                    </div>
+                                    <field name="demand_level" widget="badge" options="{'classes': {'low': 'bg-secondary', 'medium': 'bg-info', 'high': 'bg-warning', 'critical': 'bg-danger'}}"/>
+                                </div>
+                                <div class="small text-muted mt-2">
+                                    <field name="skill_type"/> | Jobs: <field name="job_count"/> | Candidates: <field name="applicant_count"/>
+                                </div>
+                            </div>
+                        </t>
+                    </templates>
+                </kanban>
+            </field>
+        </record>
+
+        <record id="view_tech_skill_search" model="ir.ui.view">
+            <field name="name">tech.skill.search</field>
+            <field name="model">tech.skill</field>
+            <field name="arch" type="xml">
+                <search string="Search Skills">
+                    <field name="name"/>
+                    <field name="code"/>
+                    <filter name="critical" string="Critical" domain="[('demand_level', '=', 'critical')]"/>
+                    <filter name="high" string="High Demand" domain="[('demand_level', '=', 'high')]"/>
+                    <filter name="with_cert" string="Has Certification" domain="[('has_certification', '=', True)]"/>
+                    <group expand="0" string="Group By">
+                        <filter name="by_category" string="Category" domain="[]" context="{'group_by': 'category_id'}"/>
+                        <filter name="by_type" string="Type" domain="[]" context="{'group_by': 'skill_type'}"/>
+                        <filter name="by_demand" string="Demand" domain="[]" context="{'group_by': 'demand_level'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_tech_skill" model="ir.actions.act_window">
+            <field name="name">Technical Skills</field>
+            <field name="res_model">tech.skill</field>
+            \1\2list\3\4
+        </record>
+
+        <record id="action_tech_skill_category" model="ir.actions.act_window">
+            <field name="name">Skill Categories</field>
+            <field name="res_model">tech.skill.category</field>
+            \1\2list\3\4
+        </record>
+
+        <!-- Tech Stage Views -->
+        <record id="view_tech_stage_tree" model="ir.ui.view">
+            <field name="name">tech.stage.tree</field>
+            <field name="model">tech.stage</field>
+            <field name="arch" type="xml">
+                <list string="Recruitment Stages">
+                    <field name="sequence"/>
+                    <field name="name"/>
+                    <field name="stage_type" widget="badge"/>
+                    <field name="expected_duration_days"/>
+                    <field name="sla_days"/>
+                    <field name="min_score_required"/>
+                    <field name="auto_advance_score"/>
+                    <field name="require_feedback"/>
+                    <field name="min_interviewers"/>
+                    <field name="consensus_required"/>
+                    <field name="tech_job_ids" widget="many2many_tags"/>
+                    <field name="fold"/>
+                    <field name="hired_stage"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="view_tech_stage_form" model="ir.ui.view">
+            <field name="name">tech.stage.form</field>
+            <field name="model">tech.stage</field>
+            <field name="arch" type="xml">
+                <form string="Recruitment Stage">
+                    <sheet>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h1><field name="name" class="oe_inline"/></h1>
+                            <field name="stage_type" widget="badge"/>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="sequence"/>
+                                <field name="stage_type"/>
+                                <field name="tech_job_ids" widget="many2many_tags"/>
+                                <field name="expected_duration_days"/>
+                                <field name="sla_days"/>
+                                <field name="auto_reject_after_sla"/>
+                            </group>
+                            <group>
+                                <field name="fold"/>
+                                <field name="hired_stage"/>
+                                <field name="min_score_required"/>
+                                <field name="auto_advance_score"/>
+                                <field name="kanban_color"/>
+                            </group>
+                        </group>
+
+                        <notebook>
+                            <page string="Requirements">
+                                <group name="requirements" string="Stage Requirements">
+                                    <field name="required_documents" widget="many2many_tags"/>
+                                    <field name="required_assessments" widget="many2many_tags"/>
+                                </group>
+                                <group name="interview_config" string="Interview Configuration">
+                                    <field name="interview_template_id"/>
+                                    <field name="interviewer_role"/>
+                                    <field name="min_interviewers"/>
+                                    <field name="consensus_required"/>
+                                    <field name="require_feedback"/>
+                                    <field name="feedback_template_id"/>
+                                </group>
+                            </page>
+
+                            <page string="Automation">
+                                <group name="actions" string="Actions on Enter">
+                                    <field name="action_on_enter"/>
+                                    <field name="email_template_id"/>
+                                </group>
+                                <group name="notifications" string="Notifications">
+                                    <field name="notify_hiring_manager"/>
+                                    <field name="notify_recruiter"/>
+                                    <field name="notify_interviewers"/>
+                                </group>
+                            </page>
+
+                            <page string="Kanban Labels">
+                                <group>
+                                    <field name="legend_blocked"/>
+                                    <field name="legend_done"/>
+                                    <field name="legend_waiting"/>
+                                    <field name="legend_normal"/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_tech_stage" model="ir.actions.act_window">
+            <field name="name">Recruitment Stages</field>
+            <field name="res_model">tech.stage</field>
+            \1\2list\3\4
+        </record>
+
+        <menuitem id="menu_tech_skills" name="Technical Skills" parent="menu_tech_recruitment_root" sequence="30">
+            <menuitem name="Skills" action="action_tech_skill"/>
+            <menuitem name="Categories" action="action_tech_skill_category"/>
+        </menuitem>
+        <menuitem id="menu_tech_stages" name="Recruitment Stages" parent="menu_tech_recruitment_root" action="action_tech_stage" sequence="40"/>
+</odoo>
